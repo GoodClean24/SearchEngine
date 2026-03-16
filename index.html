@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Intelligence Engine — Acrisure Protection Group</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f1f3d;
+  --navy-mid: #1a3260;
+  --blue: #2a52a0;
+  --accent: #c8a84b;
+  --accent-light: #e8c96a;
+  --surface: #f5f3ee;
+  --surface-2: #edeae2;
+  --white: #fafaf7;
+  --text: #1a1a2e;
+  --text-mid: #4a4a6a;
+  --text-light: #8888aa;
+  --success-bg: #eaf3de;
+  --success-text: #3b6d11;
+  --success-border: #639922;
+  --danger-bg: #fcebeb;
+  --danger-text: #a32d2d;
+  --danger-border: #e24b4a;
+  --warn-bg: #faeeda;
+  --warn-text: #854f0b;
+  --warn-border: #ba7517;
+  --info-bg: #e6f1fb;
+  --info-text: #185fa5;
+  --info-border: #378add;
+  --border: rgba(42,82,160,0.15);
+  --shadow: 0 2px 12px rgba(15,31,61,0.08);
+  --shadow-lg: 0 8px 32px rgba(15,31,61,0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Outfit',sans-serif; background:var(--surface); color:var(--text); min-height:100vh; }
+
+/* HEADER */
+header { background:var(--navy); height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 32px; border-bottom:2px solid var(--accent); position:sticky; top:0; z-index:100; }
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-mark { width:28px; height:28px; background:var(--accent); border-radius:5px; display:flex; align-items:center; justify-content:center; font-family:'DM Serif Display',serif; font-size:16px; color:var(--navy); }
+.logo-text { font-size:14px; font-weight:600; color:var(--white); }
+.logo-sub { font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:0.08em; }
+.header-badge { font-size:10px; font-weight:500; color:var(--accent-light); background:rgba(200,168,75,0.15); border:1px solid rgba(200,168,75,0.25); padding:3px 10px; border-radius:20px; letter-spacing:0.06em; text-transform:uppercase; }
+
+/* PROGRESS */
+.progress-bar { background:var(--navy-mid); height:44px; display:flex; align-items:center; padding:0 32px; gap:0; }
+.p-step { display:flex; align-items:center; gap:6px; cursor:pointer; opacity:0.4; transition:opacity 0.2s; }
+.p-step.active { opacity:1; }
+.p-step.done { opacity:0.75; }
+.p-step.done:hover { opacity:1; }
+.p-num { width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(200,168,75,0.35); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:var(--accent); flex-shrink:0; }
+.p-step.active .p-num { background:var(--accent); color:var(--navy); border-color:var(--accent); }
+.p-step.done .p-num { background:#2d7a4f; border-color:#2d7a4f; color:#fff; font-size:9px; }
+.p-label { font-size:11px; color:var(--white); font-weight:500; white-space:nowrap; }
+.p-div { width:20px; height:1px; background:rgba(255,255,255,0.12); flex-shrink:0; }
+
+/* MAIN */
+.main { max-width:900px; margin:0 auto; padding:32px 32px 80px; }
+.screen { display:none; }
+.screen.active { display:block; animation:fadeIn 0.25s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px; box-shadow:var(--shadow); }
+.step-title { font-family:'DM Serif Display',serif; font-size:26px; color:var(--navy); margin-bottom:4px; }
+.step-desc { font-size:13px; color:var(--text-mid); margin-bottom:20px; line-height:1.6; }
+.sec-label { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-light); margin-bottom:8px; }
+
+/* FORM */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid-full { grid-column:1/-1; }
+.field { display:flex; flex-direction:column; gap:4px; }
+.field label { font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-mid); }
+.field label span { font-weight:400; text-transform:none; letter-spacing:0; color:var(--text-light); }
+input,select { background:var(--white); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none; transition:border-color 0.2s; width:100%; }
+input:focus,select:focus { border-color:var(--blue); }
+input::placeholder { color:var(--text-light); }
+
+/* CTX BOX */
+.ctx-box { background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:var(--radius-sm); padding:10px 14px; font-size:12px; color:var(--warn-text); line-height:1.6; margin-top:12px; }
+.ctx-box strong { font-weight:600; }
+.warn-tag { display:inline-block; background:var(--danger-bg); color:var(--danger-text); border:1px solid var(--danger-border); border-radius:4px; font-size:10px; font-weight:700; padding:1px 7px; margin-left:5px; letter-spacing:0.05em; text-transform:uppercase; }
+
+/* BUTTONS */
+.btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border-radius:var(--radius-sm); font-family:'Outfit',sans-serif; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all 0.18s; }
+.btn-primary { background:var(--navy); color:var(--white); }
+.btn-primary:hover { background:var(--navy-mid); }
+.btn-gold { background:var(--accent); color:var(--navy); }
+.btn-gold:hover { background:var(--accent-light); }
+.btn-outline { background:transparent; color:var(--navy); border:1.5px solid var(--border); }
+.btn-outline:hover { border-color:var(--blue); color:var(--blue); }
+.btn-sm { padding:7px 14px; font-size:12px; }
+.btn-row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+
+/* LOADING / ERROR */
+.loading { display:flex; align-items:center; gap:10px; padding:20px 0; color:var(--text-mid); font-size:14px; }
+.spinner { width:16px; height:16px; border:2px solid var(--border); border-top-color:var(--text-mid); border-radius:50%; animation:spin 0.75s linear infinite; flex-shrink:0; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.error-box { background:var(--danger-bg); border:1px solid var(--danger-border); border-radius:var(--radius-sm); padding:10px 14px; font-size:13px; color:var(--danger-text); margin-top:10px; line-height:1.5; }
+.raw-out { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; font-family:'DM Mono',monospace; font-size:12px; line-height:1.7; color:var(--text); white-space:pre-wrap; word-break:break-word; max-height:440px; overflow-y:auto; }
+
+/* ── BRIEF CARDS ── */
+.brief-wrap { display:flex; flex-direction:column; gap:12px; }
+.brief-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+.brief-card-hdr { background:var(--navy); padding:9px 16px; display:flex; align-items:center; justify-content:space-between; }
+.brief-card-title { font-size:10px; font-weight:600; color:var(--white); text-transform:uppercase; letter-spacing:0.09em; }
+.brief-card-body { padding:14px 16px; }
+.dealer-name { font-family:'DM Serif Display',serif; font-size:20px; color:var(--navy); margin-bottom:2px; }
+.dealer-meta { font-size:12px; color:var(--text-mid); margin-bottom:10px; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.tag { font-size:11px; font-weight:500; padding:3px 9px; border-radius:20px; border:1px solid; }
+.tag-blue { background:var(--info-bg); color:var(--info-text); border-color:var(--info-border); }
+.tag-green { background:var(--success-bg); color:var(--success-text); border-color:var(--success-border); }
+.tag-red { background:var(--danger-bg); color:var(--danger-text); border-color:var(--danger-border); }
+.tag-warn { background:var(--warn-bg); color:var(--warn-text); border-color:var(--warn-border); }
+.tag-gray { background:var(--surface-2); color:var(--text-mid); border-color:var(--border); }
+.kv-table { width:100%; border-collapse:collapse; font-size:12px; }
+.kv-table td { padding:5px 0; vertical-align:top; border-bottom:0.5px solid var(--surface-2); line-height:1.5; }
+.kv-table tr:last-child td { border-bottom:none; }
+.kv-label { color:var(--text-mid); font-weight:600; width:130px; padding-right:12px; flex-shrink:0; white-space:nowrap; }
+.kv-val { color:var(--text); }
+.brief-sub { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-light); margin:12px 0 7px; }
+.flag-list { display:flex; flex-direction:column; gap:5px; }
+.flag-item { font-size:12px; color:var(--text); line-height:1.5; padding:7px 10px; background:var(--surface); border-radius:var(--radius-sm); border-left:2.5px solid var(--accent); }
+.flag-item.danger { border-left-color:var(--danger-border); background:var(--danger-bg); color:var(--danger-text); }
+.flag-item.success { border-left-color:var(--success-border); background:var(--success-bg); color:var(--success-text); }
+.flag-item.info { border-left-color:var(--info-border); background:var(--info-bg); color:var(--info-text); }
+.market-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+.market-cell { text-align:center; padding:8px 4px; background:var(--surface); border-radius:var(--radius-sm); }
+.market-cell-label { font-size:9px; color:var(--text-light); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:3px; }
+.market-cell-val { font-size:11px; font-weight:600; color:var(--text); }
+.summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.summary-cell { background:var(--surface); border-radius:var(--radius-sm); padding:8px 10px; }
+.summary-cell-label { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-light); margin-bottom:2px; }
+.summary-cell-val { font-size:12px; color:var(--text); line-height:1.4; }
+.open-box { background:var(--info-bg); border:1px solid var(--info-border); border-radius:var(--radius-sm); padding:10px 14px; font-size:13px; font-weight:500; color:var(--info-text); font-style:italic; line-height:1.5; margin-bottom:10px; }
+.gap-q { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--blue); border-radius:var(--radius-sm); padding:9px 12px; font-size:13px; font-style:italic; color:var(--text); line-height:1.5; margin-bottom:6px; }
+.kill-box { background:var(--danger-bg); border:1px solid var(--danger-border); border-radius:var(--radius-sm); padding:9px 12px; font-size:12px; color:var(--danger-text); line-height:1.5; }
+.bs-box { background:var(--warn-bg); border:1px solid var(--warn-border); border-radius:var(--radius-sm); padding:9px 12px; font-size:12px; color:var(--warn-text); line-height:1.5; }
+.divider { height:1px; background:var(--surface-2); margin:10px 0; }
+
+/* CALCULATOR */
+.calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.metrics-grid.three-col { grid-template-columns:1fr 1fr 1fr; }
+.metric-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; }
+.metric-label { font-size:11px; font-weight:600; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px; }
+.metric-value { font-size:24px; font-weight:600; color:var(--navy); margin:0; }
+.yearly-total { background:var(--navy); border-radius:var(--radius); padding:20px 24px; margin-top:14px; display:flex; align-items:center; justify-content:space-between; }
+.yearly-label { font-size:12px; font-weight:600; color:rgba(255,255,255,0.55); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
+.yearly-amount { font-family:'DM Serif Display',serif; font-size:40px; font-weight:400; color:var(--accent-light); margin:0; line-height:1; }
+.prod-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.prod-btn { padding:7px 18px; border-radius:20px; border:1.5px solid var(--border); background:var(--white); font-family:'Outfit',sans-serif; font-size:13px; font-weight:500; color:var(--text-mid); cursor:pointer; transition:all 0.18s; }
+.prod-btn.active { background:var(--navy); color:var(--white); border-color:var(--navy); }
+.prod-btn:hover:not(.active) { border-color:var(--blue); color:var(--blue); }
+.calc-note { font-size:11px; color:var(--text-light); margin-top:10px; line-height:1.5; }
+
+/* TOAST */
+.toast { position:fixed; bottom:28px; right:28px; background:var(--navy); color:var(--white); padding:10px 18px; border-radius:var(--radius-sm); font-size:13px; font-weight:500; border-left:3px solid var(--accent); box-shadow:var(--shadow-lg); transform:translateY(60px); opacity:0; transition:all 0.25s; z-index:1000; }
+.toast.show { transform:translateY(0); opacity:1; }
+
+@media(max-width:700px) {
+  .main { padding:20px 16px 60px; }
+  header,.progress-bar { padding:0 16px; }
+  .market-grid { grid-template-columns:repeat(2,1fr); }
+  .summary-grid { grid-template-columns:1fr; }
+  .grid-2 { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">P</div>
+    <div>
+      <div class="logo-text">Product Intelligence Engine</div>
+      <div class="logo-sub">Acrisure Protection Group</div>
+    </div>
+  </div>
+  <div class="header-badge">Demo v3.0</div>
+</header>
+
+<div class="progress-bar">
+  <div class="p-step active" id="ps0"><div class="p-num">0</div><div class="p-label">Setup</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps1"><div class="p-num">1</div><div class="p-label">Discovery</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps2"><div class="p-num">2</div><div class="p-label">Decision Maker</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps3"><div class="p-num">3</div><div class="p-label">Market</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps4"><div class="p-num">4</div><div class="p-label">Strategy</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps5"><div class="p-num">5</div><div class="p-label">Brief</div></div>
+  <div class="p-div"></div>
+  <div class="p-step" id="ps6"><div class="p-num">6</div><div class="p-label">Calculator</div></div>
+</div>
+
+<div class="main">
+
+  <!-- SETUP -->
+  <div class="screen active" id="s0">
+    <div class="step-title">Dealer Setup</div>
+    <div class="step-desc">Only dealer name and city/state are required. Everything else improves output quality.</div>
+    <div class="card">
+      <div class="grid-2">
+        <div class="field grid-full"><label>Dealer Name <span>*required</span></label><input id="dealerName" placeholder="e.g. Hemborg Ford" /></div>
+        <div class="field grid-full"><label>City, State <span>*required</span></label><input id="cityState" placeholder="e.g. Norco, CA" /></div>
+        <div class="field grid-full"><label>Website URL <span>optional</span></label><input id="websiteUrl" placeholder="e.g. https://hemborg.com" /></div>
+        <div class="field"><label>Zip Code <span>optional</span></label><input id="zipCode" placeholder="e.g. 92860" /></div>
+        <div class="field"><label>CrossCell New Units/Mo <span>optional</span></label><input id="newUnits" placeholder="e.g. 120" /></div>
+        <div class="field"><label>CrossCell Used Units/Mo <span>optional</span></label><input id="usedUnits" placeholder="e.g. 85" /></div>
+        <div class="field"><label>National Account <span>optional — Claude also detects</span></label>
+          <select id="nationalAccount" onchange="updateCtx()">
+            <option value="">Unknown / Independent</option>
+            <option value="Penske">Penske</option>
+            <option value="Lithia">Lithia</option>
+            <option value="Sonic">Sonic</option>
+          </select>
+        </div>
+        <div class="field"><label>Association <span>optional — Claude also detects</span></label>
+          <select id="association" onchange="updateCtx()">
+            <option value="">Unknown / None</option>
+            <option value="CNCDA">CNCDA</option>
+            <option value="WSADA">WSADA</option>
+          </select>
+        </div>
+      </div>
+      <div id="ctxBox" style="display:none;"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="startSession()">Begin Research Session →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1 -->
+  <div class="screen" id="s1">
+    <div class="step-title">Dealer Discovery</div>
+    <div class="step-desc">Researching the dealership — operation, key people, technology stack, vendor signals, and account affiliations.</div>
+    <div class="card">
+      <div id="load1" class="loading"><div class="spinner"></div><span>Researching <strong id="dn1"></strong>...</span></div>
+      <div id="err1" class="error-box" style="display:none;"></div>
+      <div id="out1" style="display:none;">
+        <div class="sec-label">Prompt 1 Output</div>
+        <div class="raw-out" id="out1txt"></div>
+      </div>
+    </div>
+    <div class="btn-row" id="btn1" style="display:none;">
+      <button class="btn btn-primary" onclick="runStep(2)">Next: Decision Maker →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="screen" id="s2">
+    <div class="step-title">Decision Maker Profiling</div>
+    <div class="step-desc">Profiling key people found in Prompt 1 — Voss archetype, Goode lens, Black Swan detection.</div>
+    <div class="card">
+      <div id="load2" class="loading"><div class="spinner"></div><span>Profiling decision makers at <strong id="dn2"></strong>...</span></div>
+      <div id="err2" class="error-box" style="display:none;"></div>
+      <div id="out2" style="display:none;">
+        <div class="sec-label">Prompt 2 Output</div>
+        <div class="raw-out" id="out2txt"></div>
+      </div>
+    </div>
+    <div class="btn-row" id="btn2" style="display:none;">
+      <button class="btn btn-primary" onclick="runStep(3)">Next: Market Environment →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="screen" id="s3">
+    <div class="step-title">Market Environment</div>
+    <div class="step-desc">Theft data, demographics, economic health, competitive landscape, product flags.</div>
+    <div class="card">
+      <div id="load3" class="loading"><div class="spinner"></div><span>Analyzing market in <strong id="dn3"></strong>...</span></div>
+      <div id="err3" class="error-box" style="display:none;"></div>
+      <div id="out3" style="display:none;">
+        <div class="sec-label">Prompt 3 Output</div>
+        <div class="raw-out" id="out3txt"></div>
+      </div>
+    </div>
+    <div class="btn-row" id="btn3" style="display:none;">
+      <button class="btn btn-primary" onclick="runStep(4)">Next: Call Strategy →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="screen" id="s4">
+    <div class="step-title">Call Strategy</div>
+    <div class="step-desc">Synthesizing all intelligence into a procurement-led call strategy with Discovery Gap Questions.</div>
+    <div class="card">
+      <div id="load4" class="loading"><div class="spinner"></div><span>Building call strategy for <strong id="dn4"></strong>...</span></div>
+      <div id="err4" class="error-box" style="display:none;"></div>
+      <div id="out4" style="display:none;">
+        <div class="sec-label">Prompt 4 Output</div>
+        <div class="raw-out" id="out4txt"></div>
+      </div>
+    </div>
+    <div class="btn-row" id="btn4" style="display:none;">
+      <button class="btn btn-gold" onclick="buildBrief()">Build Final Brief →</button>
+    </div>
+  </div>
+
+  <!-- BRIEF -->
+  <div class="screen" id="s5">
+    <div class="step-title" id="briefTitle">Pre-Call Intelligence Brief</div>
+    <div class="step-desc" id="briefMeta"></div>
+    <div id="briefWrap" class="brief-wrap"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="copyBrief()">Copy Brief</button>
+      <button class="btn btn-outline" onclick="window.print()">Print</button>
+      <button class="btn btn-gold" onclick="showScreen(6)">Income Calculator →</button>
+      <button class="btn btn-outline" onclick="newSession()">New Dealer →</button>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="screen" id="s6">
+    <div class="step-title">KARR Income Calculator</div>
+    <div class="step-desc">Estimate dealer income potential based on monthly unit volume and product selection.</div>
+
+    <div class="card">
+      <div class="sec-label">Select Product</div>
+      <div class="prod-btns">
+        <button class="prod-btn active" id="pb-fusion" onclick="selectProduct('fusion')">Fusion</button>
+        <button class="prod-btn" id="pb-bt" onclick="selectProduct('bt')">BT</button>
+        <button class="prod-btn" id="pb-swat" onclick="selectProduct('swat')">SWAT</button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label>Monthly Units Sold</label>
+          <input type="number" id="calc-units" value="200" min="1" max="2000" oninput="calcIncome()" />
+        </div>
+        <div class="field">
+          <label>Activation Rate</label>
+          <input type="number" id="calc-rate" value="60" min="1" max="100" oninput="calcIncome()" />
+          <div class="calc-note">% of units that activate (default 60%)</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Activated Units</div>
+          <div class="metric-value" id="calc-activated">120</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Non-Sale Units (40%)</div>
+          <div class="metric-value" id="calc-nonsale">80</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid three-col">
+        <div class="metric-card">
+          <div class="metric-label">Gross Monthly</div>
+          <div class="metric-value" id="calc-gross">$112,920</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Non-Sale Cost</div>
+          <div class="metric-value" id="calc-nscost">$7,120</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Net Monthly</div>
+          <div class="metric-value" id="calc-net">$105,800</div>
+        </div>
+      </div>
+
+      <div class="yearly-total">
+        <div>
+          <div class="yearly-label">Yearly Dealer Income Potential</div>
+          <div class="yearly-amount" id="calc-yearly">$1,269,600</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="yearly-label">Selected Product</div>
+          <div style="font-size:18px; font-weight:600; color:var(--accent-light); margin-top:4px;" id="calc-product-label">Fusion</div>
+        </div>
+      </div>
+
+      <div class="calc-note" style="margin-top:14px;">
+        Fusion: $941 dealer profit per activation, $89 non-sale cost &nbsp;·&nbsp;
+        BT: $771 profit, $59 non-sale cost &nbsp;·&nbsp;
+        SWAT: $446 profit, $59 non-sale cost
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="showScreen(5)">← Back to Brief</button>
+      <button class="btn btn-outline" onclick="newSession()">New Dealer →</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const NA_DATA = {
+  Penske: { note:'Corporate agreement in place for KARR Security anti-theft and GPS Recovery. Frame call around store-level implementation, not the corporate pitch.', warn:false },
+  Lithia: { note:'Corporate agreement in place for KARR Security. CRITICAL: Must confirm LoJack status first — cannot sell KARR Security if LoJack is active at this store. If LoJack confirmed, lead with other APG products.', warn:true },
+  Sonic:  { note:'Corporate agreement in place for KARR Security anti-theft and GPS Recovery. Frame call around store-level implementation, not the corporate pitch.', warn:false }
+};
+const ASSOC_DATA = {
+  CNCDA: 'California New Car Dealers Association — F&I Products, Auto Security & Development Training. Use membership as a trust signal in the opening strategy.',
+  WSADA: 'Western States Auto Dealers Association — F&I Products & Auto Security. Use membership as a trust signal in the opening strategy.'
+};
+
+let S = { dealerName:'', cityState:'', websiteUrl:'', zipCode:'', newUnits:'', usedUnits:'', nationalAccount:'', association:'', outputs:{1:'',2:'',3:'',4:''} };
+
+function updateCtx() {
+  const na = document.getElementById('nationalAccount').value;
+  const as = document.getElementById('association').value;
+  const box = document.getElementById('ctxBox');
+  if (!na && !as) { box.style.display='none'; return; }
+  let html = '';
+  if (na) { const d=NA_DATA[na]; html+=`<strong>${na} National Account</strong>${d.warn?'<span class="warn-tag">LoJack check required</span>':''}<br>${d.note}`; }
+  if (na && as) html += '<br><br>';
+  if (as) html += `<strong>${as} Member</strong><br>${ASSOC_DATA[as]}`;
+  box.innerHTML = `<div class="ctx-box">${html}</div>`;
+  box.style.display = 'block';
+}
+
+function startSession() {
+  const dn = document.getElementById('dealerName').value.trim();
+  const cs = document.getElementById('cityState').value.trim();
+  if (!dn || !cs) { showToast('Please enter dealer name and city/state'); return; }
+  S.dealerName = dn; S.cityState = cs;
+  S.websiteUrl = document.getElementById('websiteUrl').value.trim();
+  S.zipCode = document.getElementById('zipCode').value.trim();
+  S.newUnits = document.getElementById('newUnits').value.trim();
+  S.usedUnits = document.getElementById('usedUnits').value.trim();
+  S.nationalAccount = document.getElementById('nationalAccount').value;
+  S.association = document.getElementById('association').value;
+  showScreen(1);
+  runStep(1);
+}
+
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  for (let i=0; i<=6; i++) {
+    const el = document.getElementById('ps'+i);
+    if (!el) continue;
+    el.className = 'p-step';
+    if (i < n) { el.classList.add('done'); el.querySelector('.p-num').textContent = '✓'; }
+    else if (i === n) { el.classList.add('active'); if(i>0) el.querySelector('.p-num').textContent = i; }
+    else el.querySelector('.p-num').textContent = i;
+  }
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function getCtx() {
+  let b = '';
+  if (S.nationalAccount) { const d=NA_DATA[S.nationalAccount]; b+=`\nNATIONAL ACCOUNT — ${S.nationalAccount}: ${d.note}${S.nationalAccount==='Lithia'?'\n*** LOJACK CHECK REQUIRED before recommending KARR Security ***':''}`; }
+  if (S.association) b += `\nASSOCIATION — ${S.association}: ${ASSOC_DATA[S.association]}`;
+  return b ? `\n\nACCOUNT CONTEXT (apply throughout your analysis):\n${b}` : '';
+}
+
+function extractSection(text, label) {
+  if (!text) return '';
+  const idx = text.indexOf(label);
+  if (idx === -1) return text;
+  const chunk = text.slice(idx);
+  const end = chunk.indexOf('\n---', 4);
+  return end > -1 ? chunk.slice(0, end+4).trim() : chunk.trim();
+}
+
+function v(text, key) {
+  if (!text) return '';
+  const lines = text.split('\n');
+  for (const l of lines) { if (l.startsWith(key+':')) return l.slice(key.length+1).trim(); }
+  return '';
+}
+function vlist(text, key) { return v(text,key).split('|').map(s=>s.trim()).filter(Boolean); }
+
+function buildPrompt(n) {
+  const vol = (S.newUnits||S.usedUnits) ? `New: ${S.newUnits||'N/A'} / Used: ${S.usedUnits||'N/A'} per month` : 'Not provided — estimate from public sources if possible';
+  const knownNA = S.nationalAccount ? `Rep has identified this as a ${S.nationalAccount} store.` : 'Unknown — determine if this store belongs to Penske, Lithia, or Sonic. If Lithia detected, flag LoJack status explicitly.';
+  const knownAS = S.association ? `Rep has identified this as a ${S.association} member.` : 'Unknown — determine if this dealer is a CNCDA or WSADA member.';
+  const s1 = extractSection(S.outputs[1],'BRIEF SECTION 1') || S.outputs[1] || '[pending]';
+  const s2 = extractSection(S.outputs[2],'BRIEF SECTION 2') || S.outputs[2] || '[pending]';
+  const s3 = extractSection(S.outputs[3],'BRIEF SECTION 3') || S.outputs[3] || '[pending]';
+
+  if (n===1) return `You are a B2B sales intelligence analyst preparing a pre-call research brief on a car dealership. Every finding must answer: does this change how the rep should approach this dealer?
+
+DEALER: ${S.dealerName}, ${S.cityState}
+WEBSITE: ${S.websiteUrl||'search for it'}
+ZIP: ${S.zipCode||'unknown'}
+CROSSCELL VOLUME: ${vol}
+NATIONAL ACCOUNT DETECTION: ${knownNA}
+ASSOCIATION DETECTION: ${knownAS}${getCtx()}
+
+NEGATIVE CONSTRAINTS:
+- If a vendor, DMS, CRM, or F&I tool is not explicitly named or strongly evidenced, output [NOT FOUND]. Never infer.
+- Do not treat generic phrases like "service contracts available" as confirmed product intelligence.
+- If data is thin, flag: [CRM VERIFICATION REQUIRED]
+- If Lithia is detected or suspected, search explicitly for LoJack presence and flag the result.
+
+Search: dealer website and staff page, BBB filing, Google reviews, DealerRater/Cars.com, LinkedIn for dealership and key people, local press last 12 months, Indeed/Glassdoor. Label every finding [CONFIRMED], [LIKELY], or [UNVERIFIED]. State explicitly if a source returns nothing useful.
+
+TECHNOLOGY STACK — search job postings, LinkedIn profiles, press mentions:
+- DMS: Reynolds & Reynolds, CDK Global, DealerSocket, Tekion, Dealertrack, PBS Systems
+- CRM: VinSolutions, DealerSocket CRM, Elead, Salesforce, Reynolds Contact Management
+- F&I platform: RouteOne, Dealertrack F&I, MaximTrak, MenuVantage, Darwin
+
+Identify Owner, GM, and F&I Manager names and tenure where possible.
+
+Respond in this EXACT format — fill every field, use [NOT FOUND] or [UNVERIFIED] where needed:
+
+---
+BRIEF SECTION 1
+DEALER: [Name] | [City, State] | [Franchise] | [Single/X rooftops]
+NATIONAL ACCOUNT: [Penske/Lithia/Sonic — CONFIRMED or LIKELY] or [NOT FOUND]
+ASSOCIATION: [CNCDA/WSADA — CONFIRMED or LIKELY] or [NOT FOUND]
+LOJACK STATUS: [Confirmed present / Confirmed absent / Unverified]
+VOLUME: New: [X]/mo | Used: [X]/mo | Source: [CrossCell/Estimated/Not Available]
+KEY PEOPLE: Owner: [Name, tenure] | GM: [Name, tenure] | F&I: [Name, tenure]
+YEARS IN BUSINESS: [X years]
+REPUTATION: Google [X/5, N reviews] | DealerRater [X/5, N reviews]
+TOP PRAISE: [theme 1] | [theme 2]
+TOP COMPLAINTS: [theme 1] | [theme 2]
+FNI SIGNALS: [F&I/finance complaints or praise from reviews — or NOT FOUND]
+TECHNOLOGY STACK: DMS: [name or NOT FOUND] | CRM: [name or NOT FOUND] | FNI PLATFORM: [name or NOT FOUND]
+VENDOR SIGNALS: [Confirmed F&I/protection vendors — or CRM VERIFICATION REQUIRED]
+EARLY FLAGS: [flag 1] | [flag 2] | [flag 3]
+---`;
+
+  if (n===2) return `You are a sales intelligence analyst building decision maker profiles for a rep calling on ${S.dealerName}.
+
+DEALER: ${S.dealerName}, ${S.cityState}
+BRIEF SECTION 1:
+${s1}${getCtx()}
+
+Profile the Owner, GM, and F&I Manager found in Brief Section 1. Priority: GM first, then Owner, then F&I Manager. Skip roles not identified. All motivation assessments must carry a confidence state: Observed / Probable / Assumed. Never fill gaps with assumptions. If signal is thin, say so explicitly.
+
+For each person found, search: LinkedIn (career history, content activity), Facebook/Instagram/X, press mentions, community/civic involvement. Label every finding [CONFIRMED], [LIKELY], or [UNVERIFIED].
+
+Black Swan rule: before applying any Black Swan label, complete this sentence: "This finding changes the standard approach because [specific explanation of how the first 60 seconds change]." Hobbies, generic social posts, and community board membership do not qualify unless they materially change the entry point. If none found: "None identified."
+
+Respond in this EXACT format:
+
+---
+BRIEF SECTION 2
+PRIMARY CONTACT: [Name] | [Title] | [tenure at this store]
+LINKEDIN: [Active / Passive / Not found]
+BACKGROUND: [career pattern, prior roles — 1-2 sentences]
+DM PERSONALITY SIGNAL: [what they care about, how they communicate] — [Observed/Probable/Assumed]
+VOSS ARCHETYPE: [Assertive/Analyst/Accommodator] — [Observed/Probable/Assumed]
+GOODE LENS: [what they want to feel or be seen as] — [Observed/Probable/Assumed]
+HOW TO OPEN: [exact one sentence the rep uses]
+AVOID: [one line]
+LINKEDIN/SOCIAL: [notable content themes — or NOT FOUND]
+BLACK SWAN: [Type 1 or Type 2 — one-sentence disruption justification] or [None identified]
+SECONDARY CONTACTS: [Name — Title — one-line read] or [None identified]
+---`;
+
+  if (n===3) return `You are a market intelligence analyst preparing an environmental pressure assessment. You surface tensions — Prompt 4 resolves them.
+
+DEALER: ${S.dealerName}, ${S.cityState}
+ZIP: ${S.zipCode||'unknown'}
+BRIEF SECTION 1:
+${s1}${getCtx()}
+
+Work at the most granular geographic level: zip > city > county > DMA. State level used in one line only. Label every finding [CONFIRMED], [LIKELY], or [UNVERIFIED]. State explicitly if a category returns nothing useful.
+
+Research: vehicle theft rates vs national average (classify High/Moderate/Low), urban/rural classification and population density, median HHI and income tier, primary vehicle types, weather and road conditions with product relevance flags (Tire & Wheel / Windshield / Battery / VSC), unemployment rate and economic health, competing dealers within 15 miles and any visible F&I or protection marketing, any public mentions of KARR Security or Acrisure Protection Group.
+
+Respond in this EXACT format:
+
+---
+BRIEF SECTION 3
+MARKET: [Urban Core/Suburban/Small City/Rural] | [High/Moderate/Low Theft] | [Affluent/Middle/Value Market] | [Strong/Stable/Stressed Economy]
+GEOGRAPHIC LEVEL: [Zip/City/County/DMA]
+THEFT RATE: [rate per 100k] vs national avg [X per 100k] | Trend: [up/down/flat]
+MEDIAN HHI: [amount] | Income tier: [Affluent/Middle/Value]
+PRIMARY VEHICLES: [types]
+CLIMATE FLAGS: [weather/road conditions relevant to products]
+PRODUCT FLAGS: [product: reason] | [product: reason]
+UNEMPLOYMENT: [rate] | Economic health: [Strong/Stable/Stressed]
+COMPETING DEALERS: [names and brands within 15 miles]
+COMPETITIVE NOTE: [one observation that matters for this call]
+KARR/APG PRESENCE: [confirmed mentions — or CRM VERIFICATION REQUIRED]
+MARKET TENSIONS: [contradictions Prompt 4 must resolve — or None identified]
+PRELIMINARY LEAN: [KARR-first/F&I-first/Split] — [reason 1] | [reason 2]
+---`;
+
+  if (n===4) {
+    const pm = S.nationalAccount==='Lithia'
+      ? 'CHECK LOJACK STATUS from Brief Section 1 first. If LoJack confirmed: GAP | VSC | Tire & Wheel | Windshield | Battery — do NOT recommend KARR Security. If LoJack absent or unverified: KARR Security (anti-theft, GPS recovery, $20K replacement warranty, lot management) | GAP | VSC | Tire & Wheel | Windshield | Battery | Theft Code'
+      : 'KARR Security (anti-theft, GPS recovery, $20K replacement warranty, lot management) | GAP | VSC | Tire & Wheel | Windshield | Battery | Theft Code';
+    return `You are a High-Stakes Procurement Consultant. Your goal is not to sell a product — help the dealer buy a solution to a problem they may not yet realize is costing them. Analyze all inputs through the Kenneth Goode Procurement Lens (emotion and wants first) and the Voss Negotiation Lens (communication temperature).
+
+DEALER: ${S.dealerName}, ${S.cityState}
+VOLUME: New: ${S.newUnits||'N/A'}/mo | Used: ${S.usedUnits||'N/A'}/mo
+
+BRIEF SECTION 1:
+${s1}
+
+BRIEF SECTION 2:
+${s2}
+
+BRIEF SECTION 3:
+${s3}${getCtx()}
+
+PRODUCT MENU: ${pm}
+${S.nationalAccount && S.nationalAccount!=='Lithia' ? `NOTE: ${S.nationalAccount} corporate account — KARR Security agreement already in place. Frame call around store-level implementation, not selling the program.` : ''}
+${S.association ? `NOTE: ${S.association} member — use association relationship as a trust signal in the opening strategy.` : ''}
+Also check Brief Section 1 for any detected National Account or Association not pre-identified — apply the same logic if found.
+If technology stack was identified in Brief Section 1, use it to inform the call strategy where relevant. If [NOT FOUND], do not reference it.
+
+Confirm or override the preliminary lean from Brief Section 3 based on the full picture. Check decision authority — does the profiled decision maker control the buying decision? Identify the emotional lead with confidence state.
+
+QUALITY GATES: Gap Questions must be How or What only, under 20 words, anchored to a specific research finding, natural spoken aloud. If a question could be asked at any dealership it failed.
+
+Respond in this EXACT format and nothing after it:
+
+---
+CALL STRATEGY SUMMARY
+DEALER: ${S.dealerName} | ${S.cityState} | New: ${S.newUnits||'N/A'}/mo | Used: ${S.usedUnits||'N/A'}/mo
+NATIONAL ACCOUNT: [detected name — or None]
+ASSOCIATION: [detected name — or None]
+TECHNOLOGY STACK: [DMS / CRM / F&I platform if known — or Not identified]
+DECISION MAKER: [Name — Title — Voss Archetype]
+DECISION AUTHORITY: [Controls decision / Does not control — route through Name]
+PLAYBOOK: [KARR-first/F&I-first/Mixed Signal] — [reason]
+EMOTIONAL LEAD: [what they want to feel or be seen as] — [Observed/Probable/Assumed]
+OPEN WITH: [exact one sentence]
+LEAD PRODUCT: [product] — [one sentence framing]
+GAP QUESTION 1: [under 20 words]
+GAP QUESTION 2: [under 20 words]
+EXPANSION: [follow-on product + bridge — or "Lead with one product only"]
+AVOID: [one line]
+KILL SWITCH: [the risk and exactly how to avoid it]
+BLACK SWAN: [one line — or None identified]
+---`;
+  }
+}
+
+async function runStep(n) {
+  showScreen(n);
+  ['dn1','dn2','dn3','dn4'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=S.dealerName; });
+  document.getElementById('load'+n).style.display = 'flex';
+  document.getElementById('err'+n).style.display = 'none';
+  document.getElementById('out'+n).style.display = 'none';
+  document.getElementById('btn'+n).style.display = 'none';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        tools: [{ type:'web_search_20250305', name:'web_search' }],
+        messages: [{ role:'user', content:buildPrompt(n) }]
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `API error ${resp.status}`);
+    const text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    S.outputs[n] = text;
+    document.getElementById('load'+n).style.display = 'none';
+    document.getElementById('out'+n).style.display = 'block';
+    document.getElementById('out'+n+'txt').textContent = text;
+    document.getElementById('btn'+n).style.display = 'flex';
+  } catch(e) {
+    document.getElementById('load'+n).style.display = 'none';
+    const el = document.getElementById('err'+n);
+    el.textContent = 'Error: ' + e.message + '. Open browser console for details.';
+    el.style.display = 'block';
+  }
+}
+
+function tag(text, cls) { return `<span class="tag tag-${cls}">${text}</span>`; }
+function kv(label, value) { return value ? `<tr><td class="kv-label">${label}</td><td class="kv-val">${value}</td></tr>` : ''; }
+function flagItem(text, type='') { return text ? `<div class="flag-item ${type}">${text}</div>` : ''; }
+
+function renderBrief() {
+  const s1 = extractSection(S.outputs[1],'BRIEF SECTION 1') || S.outputs[1] || '';
+  const s2 = extractSection(S.outputs[2],'BRIEF SECTION 2') || S.outputs[2] || '';
+  const s3 = extractSection(S.outputs[3],'BRIEF SECTION 3') || S.outputs[3] || '';
+  const s4 = extractSection(S.outputs[4],'CALL STRATEGY SUMMARY') || S.outputs[4] || '';
+
+  const dealer = v(s1,'DEALER'); const dparts = dealer.split('|').map(s=>s.trim());
+  const na = v(s1,'NATIONAL ACCOUNT'); const assoc = v(s1,'ASSOCIATION');
+  const lojack = v(s1,'LOJACK STATUS'); const vol = v(s1,'VOLUME');
+  const people = v(s1,'KEY PEOPLE'); const years = v(s1,'YEARS IN BUSINESS');
+  const rep = v(s1,'REPUTATION');
+  const praise = vlist(s1,'TOP PRAISE'); const complaints = vlist(s1,'TOP COMPLAINTS');
+  const fniSig = v(s1,'FNI SIGNALS'); const techStack = v(s1,'TECHNOLOGY STACK');
+  const vendorSig = v(s1,'VENDOR SIGNALS'); const earlyFlags = vlist(s1,'EARLY FLAGS');
+
+  const dm = v(s2,'PRIMARY CONTACT'); const linkedin = v(s2,'LINKEDIN');
+  const bg = v(s2,'BACKGROUND'); const dmSig = v(s2,'DM PERSONALITY SIGNAL');
+  const vossA = v(s2,'VOSS ARCHETYPE'); const goode = v(s2,'GOODE LENS');
+  const howOpen = v(s2,'HOW TO OPEN'); const avoid2 = v(s2,'AVOID');
+  const liSocial = v(s2,'LINKEDIN/SOCIAL'); const bs2 = v(s2,'BLACK SWAN');
+  const secContacts = v(s2,'SECONDARY CONTACTS');
+
+  const mkt = v(s3,'MARKET'); const mparts = mkt.split('|').map(s=>s.trim());
+  const theft = v(s3,'THEFT RATE'); const hhi = v(s3,'MEDIAN HHI');
+  const vehicles = v(s3,'PRIMARY VEHICLES'); const climate = v(s3,'CLIMATE FLAGS');
+  const prodFlags = vlist(s3,'PRODUCT FLAGS'); const unemp = v(s3,'UNEMPLOYMENT');
+  const compDealers = v(s3,'COMPETING DEALERS'); const compNote = v(s3,'COMPETITIVE NOTE');
+  const tensions = v(s3,'MARKET TENSIONS'); const lean = v(s3,'PRELIMINARY LEAN');
+
+  const na4 = v(s4,'NATIONAL ACCOUNT'); const assoc4 = v(s4,'ASSOCIATION');
+  const techStack4 = v(s4,'TECHNOLOGY STACK'); const dmFull = v(s4,'DECISION MAKER');
+  const decAuth = v(s4,'DECISION AUTHORITY'); const playbook = v(s4,'PLAYBOOK');
+  const emotional = v(s4,'EMOTIONAL LEAD'); const openWith = v(s4,'OPEN WITH');
+  const leadProd = v(s4,'LEAD PRODUCT'); const gq1 = v(s4,'GAP QUESTION 1');
+  const gq2 = v(s4,'GAP QUESTION 2'); const expansion = v(s4,'EXPANSION');
+  const avoid4 = v(s4,'AVOID'); const killSwitch = v(s4,'KILL SWITCH');
+  const bs4 = v(s4,'BLACK SWAN');
+
+  const naDisplay = (na4&&na4.toLowerCase()!=='none'?na4:'') || (na&&!na.toLowerCase().includes('not found')?na:'');
+  const assocDisplay = (assoc4&&assoc4.toLowerCase()!=='none'?assoc4:'') || (assoc&&!assoc.toLowerCase().includes('not found')?assoc:'');
+  const lojackPresent = lojack&&lojack.toLowerCase().includes('present');
+  const lojackAbsent = lojack&&lojack.toLowerCase().includes('absent');
+  const bsActive2 = bs2 && !bs2.toLowerCase().includes('none identified');
+  const bsActive4 = bs4 && !bs4.toLowerCase().includes('none identified');
+  const tensionsActive = tensions && !tensions.toLowerCase().includes('none identified');
+
+  const mktLabels = ['Area type','Theft level','Income tier','Economy'];
+
+  let html = '';
+
+  // CARD 1 — DEALER SNAPSHOT
+  html += `<div class="brief-card">
+    <div class="brief-card-hdr"><span class="brief-card-title">Dealer Snapshot</span></div>
+    <div class="brief-card-body">
+      <div class="dealer-name">${dparts[0]||S.dealerName}</div>
+      <div class="dealer-meta">${dparts[1]||S.cityState}${dparts[2]?' &nbsp;·&nbsp; '+dparts[2]:''}${dparts[3]?' &nbsp;·&nbsp; '+dparts[3]:''}</div>
+      <div class="tags">
+        ${naDisplay?tag(naDisplay,'blue'):''}
+        ${assocDisplay?tag(assocDisplay,'blue'):''}
+        ${lojackPresent?tag('LoJack present','red'):''}
+        ${lojackAbsent?tag('LoJack clear','green'):''}
+        ${years?tag(years,'gray'):''}
+        ${vol?tag(vol,'gray'):''}
+      </div>
+      <table class="kv-table">
+        ${kv('Key people',people)}
+        ${kv('Reputation',rep)}
+        ${praise.length?kv('Top praise',praise.join(' &nbsp;·&nbsp; ')):''}
+        ${complaints.length?kv('Top complaints',complaints.join(' &nbsp;·&nbsp; ')):''}
+        ${kv('F&I signals',fniSig)}
+        ${kv('Technology',techStack)}
+        ${kv('Vendor signals',vendorSig)}
+      </table>
+      ${earlyFlags.length?`<div class="brief-sub">Early Flags</div><div class="flag-list">${earlyFlags.map(f=>flagItem(f)).join('')}</div>`:''}
+    </div>
+  </div>`;
+
+  // CARD 2 — DECISION MAKER
+  html += `<div class="brief-card">
+    <div class="brief-card-hdr"><span class="brief-card-title">Decision Maker Profile</span></div>
+    <div class="brief-card-body">
+      <table class="kv-table">
+        ${kv('Primary contact',dm)}
+        ${kv('LinkedIn',linkedin)}
+        ${kv('Background',bg)}
+        ${kv('Personality signal',dmSig)}
+        ${kv('Voss archetype',vossA)}
+        ${kv('Goode lens',goode)}
+        ${kv('LinkedIn/Social',liSocial)}
+        ${kv('Avoid',avoid2)}
+        ${kv('Secondary contacts',secContacts)}
+      </table>
+      ${bsActive2?`<div class="brief-sub">Black Swan</div><div class="bs-box">${bs2}</div>`:''}
+    </div>
+  </div>`;
+
+  // CARD 3 — MARKET
+  html += `<div class="brief-card">
+    <div class="brief-card-hdr"><span class="brief-card-title">Market Environment</span></div>
+    <div class="brief-card-body">
+      <div class="market-grid">
+        ${mparts.map((p,i)=>`<div class="market-cell"><div class="market-cell-label">${mktLabels[i]||''}</div><div class="market-cell-val">${p||'—'}</div></div>`).join('')}
+      </div>
+      <table class="kv-table">
+        ${kv('Theft rate',theft)}
+        ${kv('Median HHI',hhi)}
+        ${kv('Primary vehicles',vehicles)}
+        ${kv('Climate flags',climate)}
+        ${kv('Unemployment',unemp)}
+        ${kv('Competing dealers',compDealers)}
+      </table>
+      ${prodFlags.length?`<div class="brief-sub">Product Flags</div><div class="flag-list">${prodFlags.map(f=>flagItem(f,'success')).join('')}</div>`:''}
+      ${compNote?`<div class="brief-sub">Competitive Note</div>${flagItem(compNote,'info')}`:''}
+      ${tensionsActive?`<div class="brief-sub">Market Tensions</div>${flagItem(tensions,'danger')}`:''}
+      ${lean?`<div class="brief-sub">Preliminary Lean</div>${flagItem(lean)}`:''}
+    </div>
+  </div>`;
+
+  // CARD 4 — CALL STRATEGY
+  html += `<div class="brief-card">
+    <div class="brief-card-hdr"><span class="brief-card-title">Call Strategy</span></div>
+    <div class="brief-card-body">
+      <div class="summary-grid">
+        <div class="summary-cell"><div class="summary-cell-label">Playbook</div><div class="summary-cell-val">${playbook||'—'}</div></div>
+        <div class="summary-cell"><div class="summary-cell-label">Decision maker</div><div class="summary-cell-val">${dmFull||dm||'—'}</div></div>
+        <div class="summary-cell"><div class="summary-cell-label">Decision authority</div><div class="summary-cell-val">${decAuth||'—'}</div></div>
+        <div class="summary-cell"><div class="summary-cell-label">Emotional lead</div><div class="summary-cell-val">${emotional||'—'}</div></div>
+      </div>
+      ${openWith?`<div class="brief-sub">Open With</div><div class="open-box">${openWith}</div>`:''}
+      <div class="divider"></div>
+      <table class="kv-table">
+        ${kv('Lead product',leadProd)}
+        ${kv('Expansion',expansion)}
+        ${kv('Avoid',avoid4)}
+        ${kv('Tech stack',techStack4&&techStack4.toLowerCase()!=='not identified'?techStack4:'')}
+      </table>
+      ${gq1||gq2?`<div class="brief-sub">Discovery Gap Questions</div>${gq1?`<div class="gap-q">${gq1}</div>`:''}${gq2?`<div class="gap-q">${gq2}</div>`:''}`:''}
+      ${killSwitch?`<div class="brief-sub">Kill Switch</div><div class="kill-box">${killSwitch}</div>`:''}
+      ${bsActive4?`<div class="brief-sub">Black Swan</div><div class="bs-box">${bs4}</div>`:''}
+    </div>
+  </div>`;
+
+  document.getElementById('briefWrap').innerHTML = html;
+}
+
+function buildBrief() {
+  showScreen(5);
+  document.getElementById('briefTitle').textContent = S.dealerName + ' — Pre-Call Intelligence Brief';
+  document.getElementById('briefMeta').textContent = S.cityState + (S.newUnits||S.usedUnits ? ' · New: '+(S.newUnits||'N/A')+'/mo | Used: '+(S.usedUnits||'N/A')+'/mo' : '');
+  renderBrief();
+}
+
+function copyBrief() {
+  const sections = [1,2,3,4].map(n => {
+    const labels = ['DEALER SNAPSHOT','DECISION MAKER PROFILE','MARKET ENVIRONMENT','CALL STRATEGY'];
+    const keys = ['BRIEF SECTION 1','BRIEF SECTION 2','BRIEF SECTION 3','CALL STRATEGY SUMMARY'];
+    return labels[n-1] + '\n' + (extractSection(S.outputs[n], keys[n-1]) || S.outputs[n] || '');
+  }).join('\n\n---\n\n');
+  const full = S.dealerName + ' — Pre-Call Intelligence Brief\n' + S.cityState + '\n\n' + sections;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(() => showToast('Brief copied to clipboard')).catch(() => fallbackCopy(full));
+  } else {
+    fallbackCopy(full);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); showToast('Brief copied to clipboard'); }
+  catch(e) { showToast('Copy failed — please select and copy manually'); }
+  document.body.removeChild(ta);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function newSession() {
+  S = { dealerName:'', cityState:'', websiteUrl:'', zipCode:'', newUnits:'', usedUnits:'', nationalAccount:'', association:'', outputs:{1:'',2:'',3:'',4:''} };
+  document.querySelectorAll('input[id="dealerName"], input[id="cityState"], input[id="websiteUrl"], input[id="zipCode"], input[id="newUnits"], input[id="usedUnits"]').forEach(i => i.value = '');
+  document.getElementById('nationalAccount').value = '';
+  document.getElementById('association').value = '';
+  document.getElementById('ctxBox').style.display = 'none';
+  for (let i=1; i<=4; i++) {
+    document.getElementById('out'+i).style.display = 'none';
+    document.getElementById('btn'+i).style.display = 'none';
+    document.getElementById('err'+i).style.display = 'none';
+    document.getElementById('load'+i).style.display = 'flex';
+  }
+  showScreen(0);
+}// ── KARR INCOME CALCULATOR ────────────────────────────────────────────────
+const karrProducts = {
+  fusion: { label:'Fusion', profit:941, nsCost:89 },
+  bt:     { label:'BT',     profit:771, nsCost:59 },
+  swat:   { label:'SWAT',   profit:446, nsCost:59 }
+};
+let currentProduct = 'fusion';
+
+function selectProduct(p) {
+  currentProduct = p;
+  ['fusion','bt','swat'].forEach(k => {
+    document.getElementById('pb-'+k).classList.toggle('active', k===p);
+  });
+  calcIncome();
+}
+
+function calcIncome() {
+  const units = parseInt(document.getElementById('calc-units').value) || 0;
+  const rate  = Math.min(100, Math.max(0, parseInt(document.getElementById('calc-rate').value) || 60));
+  const p     = karrProducts[currentProduct];
+  const activated = Math.round(units * rate / 100);
+  const nonsale   = units - activated;
+  const gross     = activated * p.profit;
+  const nsCost    = nonsale   * p.nsCost;
+  const net       = gross - nsCost;
+  const yearly    = net * 12;
+  document.getElementById('calc-activated').textContent    = activated.toLocaleString();
+  document.getElementById('calc-nonsale').textContent      = nonsale.toLocaleString();
+  document.getElementById('calc-gross').textContent        = '$' + gross.toLocaleString();
+  document.getElementById('calc-nscost').textContent       = '$' + nsCost.toLocaleString();
+  document.getElementById('calc-net').textContent          = '$' + net.toLocaleString();
+  document.getElementById('calc-yearly').textContent       = '$' + yearly.toLocaleString();
+  document.getElementById('calc-product-label').textContent = p.label;
+  const nonsaleLabel = document.getElementById('calc-nonsale').previousElementSibling;
+  if (nonsaleLabel) nonsaleLabel.textContent = `Non-Sale Units (${100-rate}%)`;
+}
+
+</script>
+</body>
+</html>
